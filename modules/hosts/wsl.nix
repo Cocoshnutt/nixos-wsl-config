@@ -15,7 +15,6 @@ in
       user
       shell
       git
-      alacritty
       neovim
       lazygit
       tmux

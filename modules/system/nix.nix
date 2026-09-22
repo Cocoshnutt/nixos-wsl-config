@@ -1,6 +1,6 @@
 { ... }:
 {
-  flake.modules.nixos.nix = {
+  flake.modules.nixos.nix = { pkgs, ... }: {
     nix = {
       settings = {
         experimental-features = [
@@ -23,6 +23,24 @@
         dates = "weekly";
         options = "--delete-older-than 14d";
       };
+    };
+
+    programs.nix-ld = {
+      enable = true;
+      libraries = with pkgs; [
+        stdenv.cc.cc
+        zlib
+        zstd
+        bzip2
+        xz
+        openssl
+        libffi
+        sqlite
+        readline
+        ncurses
+        expat
+        libuuid
+      ];
     };
   };
 }

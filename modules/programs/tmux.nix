@@ -39,6 +39,9 @@
 
         unbind C-b
         set -g prefix C-Space
+        set -g prefix2 C-@
+        bind C-Space send-prefix
+        bind C-@ send-prefix
 
         unbind r
         bind r source-file ${config.constructFiles.generatedConfig.path}

@@ -24,7 +24,7 @@ imports = with modules.nixos; [
   shell
   git
   alacritty
-  neovim
+  helix
   lazygit
   tmux
 ];
@@ -33,13 +33,13 @@ imports = with modules.nixos; [
 ## Program Configuration
 
 - Alacritty: `modules/programs/alacritty.nix`
-- Neovim: `modules/programs/neovim.nix`
+- Helix: `modules/programs/helix.nix`
 - lazygit: `modules/programs/lazygit.nix`
 - tmux: `modules/programs/tmux.nix`
 - shell and CLI defaults: `modules/programs/shell.nix`
 - Git defaults: `modules/programs/git.nix`
 
-Alacritty, Neovim, and tmux use upstream `nix-wrapper-modules` wrapper modules.
+Alacritty, Helix, and tmux use upstream `nix-wrapper-modules` wrapper modules.
 `nix-wrapper-modules` does not currently ship a lazygit wrapper, so this flake
 defines a small local wrapper using `wlib.modules.default`, generates lazygit
 YAML from a Nix attribute set with `pkgs.formats.yaml`, and launches lazygit with
@@ -80,7 +80,7 @@ sudo nixos-rebuild switch --flake .#wsl
 The configured wrappers are also exposed as flake packages:
 
 ```bash
-nix run .#neovim
+nix run .#helix
 nix run .#tmux -- -V
 nix run .#lazygit -- --version
 nix run .#alacritty -- --version

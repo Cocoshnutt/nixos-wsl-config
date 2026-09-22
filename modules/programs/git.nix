@@ -6,7 +6,7 @@
       programs.git = {
         enable = true;
         config = {
-          core.editor = "nvim";
+          core.editor = "hx";
           init.defaultBranch = "main";
           pull.rebase = true;
           rebase.autoStash = true;

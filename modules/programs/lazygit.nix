@@ -71,7 +71,7 @@
           };
 
           os = {
-            editPreset = "nvim";
+            editPreset = "helix";
             editInTerminal = true;
           };
 

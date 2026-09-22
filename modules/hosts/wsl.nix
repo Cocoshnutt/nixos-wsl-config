@@ -15,7 +15,7 @@ in
       user
       shell
       git
-      neovim
+      helix
       lazygit
       tmux
     ];

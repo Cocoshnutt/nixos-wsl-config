@@ -42,6 +42,7 @@
       programs.bash = {
         completion.enable = true;
         shellAliases = {
+          nrs = "nh os switch .#wsl";
           ls = "eza -lh --group-directories-first --icons=auto";
           tree = "eza -lh --group-directories-first --icons=auto --tree";
           clear = "clear && fastfetch";
@@ -69,18 +70,20 @@
 
       environment = {
         sessionVariables = {
-          EDITOR = "nvim";
-          VISUAL = "nvim";
-          MANPAGER = "nvim +Man!";
+          EDITOR = "hx";
+          VISUAL = "hx";
+          MANPAGER = "hx";
         };
 
         systemPackages = with pkgs; [
           bat
+          devenv
           eza
           fastfetch
           fd
           fzf
           jq
+          nh
           ripgrep
           starship
           tldr

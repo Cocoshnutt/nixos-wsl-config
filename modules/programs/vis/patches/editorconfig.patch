@@ -1,0 +1,30 @@
+--- a/init.lua
++++ b/init.lua
+@@ -16,8 +16,15 @@
+   local ok, ret = pcall(core.get_pairs_for, win.file.path)
+   if not ok then
+     vis:message(tostring(ret))
++    return
+   end
+   local settings = ret
++  local spelling_language = settings.spelling_language
++  if spelling_language and spelling_language:match("^[%w_.@-]+$") then
++    win.file.spelling_language = spelling_language
++  elseif spelling_language then
++    vis:info("Ignoring invalid spelling_language: " .. spelling_language)
++  end
+   local indent_style = (settings.indent_style or ''):lower()
+   if indent_style == 'tab' then
+     win.options.expandtab = false
+@@ -33,8 +40,9 @@
+       or win.options.tabwidth
+     )
+   end
+-  if settings.max_line_length and tonumber(settings.max_line_length) then
+-    win.options.colorcolumn = math.floor(settings.max_line_length + 1)
++  local max_line_length = tonumber(settings.max_line_length)
++  if max_line_length then
++    win.options.colorcolumn = math.floor(max_line_length + 1)
+   end
+ end
+ 

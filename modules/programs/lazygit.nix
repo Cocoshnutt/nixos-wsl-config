@@ -71,8 +71,11 @@
           };
 
           os = {
-            editPreset = "helix";
+            edit = "vis -- {{filename}}";
+            editAtLine = "vis +{{line}} -- {{filename}}";
+            editAtLineAndWait = "vis +{{line}} -- {{filename}}";
             editInTerminal = true;
+            openDirInEditor = "vis -- {{dir}}";
           };
 
           keybinding.universal = {

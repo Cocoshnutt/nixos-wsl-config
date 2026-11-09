@@ -15,7 +15,7 @@ in
       user
       shell
       git
-      helix
+      vis
       lazygit
       tmux
     ];

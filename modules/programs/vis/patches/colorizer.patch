@@ -1,0 +1,48 @@
+--- a/init.lua
++++ b/init.lua
+@@ -11,22 +11,14 @@
+ 
+ local styleIdStack = {}
+ 
+-M.styleIdIterator = function()
+-	local i = 0
+-	local MAX_STYLE_ID = 64 -- UI_STYLE_LEXER_MAX = 64
+-	return function()
+-		i = i + 1
+-		if i <= MAX_STYLE_ID then
+-			return i
+-		end
+-		return nil
+-	end
+-end
+-
+ M.initStyleIds = function()
+ 	styleIdStack = {}
+-		for i in M.styleIdIterator() do
+-			table.insert(styleIdStack, i)
++	for _ = 1, 64 do
++		local id = vis.ui:style_push()
++		if not id then
++			break
++		end
++		table.insert(styleIdStack, id)
+ 	end
+ end
+ 
+@@ -39,6 +31,7 @@
+ 	local init = 1
+ 	local match_end = 0
+ 	while true do
++		local match_start, hex
+ 		match_start, match_end, hex = string.find(input_string, pattern, init + match_end)
+ 		-- TODO: add better validation
+ 		if match_start == nil or hex == nil then
+@@ -58,7 +51,7 @@
+ 
+ M.draw = function(win, colors)
+ 	local offset = win.viewport['bytes'].start
+-	for i, color in ipairs(colors) do
++	for _, color in ipairs(colors) do
+ 		local fg = M.text_colors.light
+ 
+ 		if color.hex:len() == 3 then

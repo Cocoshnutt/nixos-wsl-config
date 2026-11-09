@@ -6,7 +6,7 @@
       programs.git = {
         enable = true;
         config = {
-          core.editor = "hx";
+          core.editor = "vis";
           init.defaultBranch = "main";
           pull.rebase = true;
           rebase.autoStash = true;

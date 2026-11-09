@@ -24,7 +24,7 @@ imports = with modules.nixos; [
   shell
   git
   alacritty
-  helix
+  vis
   lazygit
   tmux
 ];
@@ -33,20 +33,45 @@ imports = with modules.nixos; [
 ## Program Configuration
 
 - Alacritty: `modules/programs/alacritty.nix`
-- Helix: `modules/programs/helix.nix`
+- Vis: `modules/programs/vis.nix`
 - lazygit: `modules/programs/lazygit.nix`
 - tmux: `modules/programs/tmux.nix`
 - shell and CLI defaults: `modules/programs/shell.nix`
 - Git defaults: `modules/programs/git.nix`
 
-Alacritty, Helix, and tmux use upstream `nix-wrapper-modules` wrapper modules.
-`nix-wrapper-modules` does not currently ship a lazygit wrapper, so this flake
-defines a small local wrapper using `wlib.modules.default`, generates lazygit
-YAML from a Nix attribute set with `pkgs.formats.yaml`, and launches lazygit with
-`--use-config-file` pointing at the generated store path.
+Alacritty and tmux use upstream `nix-wrapper-modules` wrapper modules. Vis and
+lazygit use small local wrappers built with `wlib.modules.default`: the Vis
+wrapper supplies a pinned development snapshot, Lua configuration, theme,
+plugins, language tools, and WSL clipboard bridge from the Nix store, while the
+lazygit wrapper generates YAML from a Nix attribute set and launches lazygit
+with `--use-config-file` pointing at the generated store path.
 
 No Home Manager module is used to place application dotfiles. Generated config
 files live in the Nix store and the wrapper executables point at them directly.
+
+## Vis on WSL
+
+The Vis wrapper carries a Tokyo Night theme, four-space defaults, relative line
+numbers, EditorConfig support, smart Backspace, cursor persistence, spellcheck,
+six-digit color previews, safe terminal titles, and a mode-aware status bar and
+software cursor cell. Command, search, insert, replace, visual, and normal modes
+each use a distinct Tokyo Night accent. `Space f` formats Nix and Bash through
+`nixfmt` and `shfmt`; Prettier is available to the format plugin for its other
+supported file types. `Space f m` opens the built-in file menu.
+
+Nix-managed `nixd`, `marksman`, and `bash-language-server` provide Nix,
+Markdown, and Bash language support. Python uses `python-lsp-server` through
+`vis-lspc`'s built-in `pylsp` mapping; Rust continues to use `rust-analyzer`
+when it is supplied by a project environment. The `hx`, `vi`, `vim`, and
+`nvim` commands all launch the configured Vis wrapper.
+
+The source system uses `wl-clipboard` under Wayland. This WSL configuration
+instead gives Vis's `"+` register a `clip.exe`/PowerShell bridge while retaining
+Vis's internal register as the default. Visual-mode `Space y` targets the
+Windows clipboard explicitly. Vis does not provide direct equivalents for every
+previous editor feature, so scroll offset, terminal cursor shapes, inlay hints,
+automatic formatting on save, default system-clipboard yanks, and Slint
+language support are not carried over.
 
 ## NixOS-WSL
 
@@ -80,7 +105,7 @@ sudo nixos-rebuild switch --flake .#wsl
 The configured wrappers are also exposed as flake packages:
 
 ```bash
-nix run .#helix
+nix run .#vis
 nix run .#tmux -- -V
 nix run .#lazygit -- --version
 nix run .#alacritty -- --version

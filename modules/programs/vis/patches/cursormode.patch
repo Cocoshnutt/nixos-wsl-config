@@ -1,0 +1,51 @@
+--- a/init.lua
++++ b/init.lua
+@@ -2,11 +2,15 @@
+ 
+ M.styles = {
+ 	normal  = "fore:black,back:white",
++	visual  = "fore:black,back:magenta,underlined",
++	command = "fore:black,back:#d08770,underlined",
++	search  = "fore:black,back:#8fbcbb,underlined",
+ 	insert  = "fore:white,back:black,underlined",
+ 	replace = "fore:white,back:black,underlined",
+ }
+ 
+ M.last_mode = nil
++M.prompt_active = false
+ 
+ function M.update()
+ 	local mode = vis.mode
+@@ -19,7 +23,9 @@
+ 
+ 	local style
+ 
+-	if mode == vis.modes.INSERT then
++	if mode == vis.modes.VISUAL or mode == vis.modes.VISUAL_LINE then
++		style = M.styles.visual
++	elseif mode == vis.modes.INSERT then
+ 		style = M.styles.insert
+ 	elseif mode == vis.modes.REPLACE then
+ 		style = M.styles.replace
+@@ -31,5 +37,21 @@
+ vis.ui:style_define(vis.ui.style_ids.CURSOR_PRIMARY, style)
+ end
+ 
++function M.prompt_update(win)
++	local command = vis.command_prompt_active and vis.command_prompt_active(win)
++	local search = vis.search_prompt_active and vis.search_prompt_active(win)
++	local style = command and M.styles.command or search and M.styles.search
++	if style then
++		vis.ui:style_define(vis.ui.style_ids.CURSOR, style)
++		vis.ui:style_define(vis.ui.style_ids.CURSOR_PRIMARY, style)
++		M.prompt_active = true
++	elseif M.prompt_active and vis.win == win then
++		M.prompt_active = false
++		M.last_mode = nil
++		M.update()
++	end
++end
++
+ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, M.update)
++vis.events.subscribe(vis.events.WIN_STATUS, M.prompt_update)
+ return M

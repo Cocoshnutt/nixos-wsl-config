@@ -1,0 +1,20 @@
+--- a/init.lua
++++ b/init.lua
+@@ -35,7 +35,7 @@
+ 	-- read positions per file path
+ 	for line in file:lines() do
+ 		local path, pos = string.match(line, '^(.+)[,%s](%d+)$')
+-		cursors[path] = pos
++		cursors[path] = tonumber(pos)
+ 		table.insert(files, path)
+ 	end
+ 
+@@ -75,7 +75,7 @@
+ 	end
+ 
+ 	-- set current cursor
+-	win.selection.pos = tonumber(pos)
++	win.selection.pos = math.min(tonumber(pos), win.file.size)
+ 
+ 	-- center view around cursor
+ 	vis:feedkeys("zz")

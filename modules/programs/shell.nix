@@ -70,9 +70,9 @@
 
       environment = {
         sessionVariables = {
-          EDITOR = "hx";
-          VISUAL = "hx";
-          MANPAGER = "hx";
+          EDITOR = "vis";
+          VISUAL = "vis";
+          MANPAGER = "vis -";
         };
 
         systemPackages = with pkgs; [

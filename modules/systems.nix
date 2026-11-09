@@ -5,6 +5,6 @@
     { config, pkgs, ... }:
     {
       formatter = pkgs.nixfmt-tree;
-      packages.default = config.packages.helix;
+      packages.default = config.packages.vis;
     };
 }

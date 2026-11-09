@@ -1,0 +1,17 @@
+--- a/vis-lua.c
++++ b/vis-lua.c
+@@ -1946,6 +1946,14 @@ static int window_index(lua_State *L) {
+ 	if (lua_isstring(L, 2)) {
+ 		const char *key = lua_tostring(L, 2);
+ 
++		if (strcmp(key, "parent") == 0) {
++			if (win->parent)
++				obj_ref_new(L, win->parent, VIS_LUA_TYPE_WINDOW);
++			else
++				lua_pushnil(L);
++			return 1;
++		}
++
+ 		if (strcmp(key, "viewport") == 0) {
+ 			Filerange b = VIEW_VIEWPORT_GET(win->view);
+ 			Filerange l;

@@ -53,7 +53,9 @@
           export STARSHIP_CONFIG=${starshipConfig}
           eval "$(${pkgs.starship}/bin/starship init bash)"
 
-          if [ -z "''${DEVENV_ROOT:-}" ] && command -v fastfetch >/dev/null 2>&1; then
+          # The hook marker is already exported while devenv starts its child shell,
+          # before DEVENV_ROOT is guaranteed to be available to bashrc.
+          if [ -z "''${DEVENV_ROOT:-}" ] && [ -z "''${_DEVENV_HOOK_DIR:-}" ] && command -v fastfetch >/dev/null 2>&1; then
             fastfetch
           fi
 

@@ -66,12 +66,12 @@ when it is supplied by a project environment. The `hx`, `vi`, `vim`, and
 `nvim` commands all launch the configured Vis wrapper.
 
 The source system uses `wl-clipboard` under Wayland. This WSL configuration
-instead gives Vis's `"+` register a `clip.exe`/PowerShell bridge while retaining
-Vis's internal register as the default. Visual-mode `Space y` targets the
-Windows clipboard explicitly. Vis does not provide direct equivalents for every
-previous editor feature, so scroll offset, terminal cursor shapes, inlay hints,
-automatic formatting on save, default system-clipboard yanks, and Slint
-language support are not carried over.
+instead gives Vis's `"+` register a `clip.exe`/PowerShell bridge and uses it by
+default for `y`, `Y`, `p`, and `P` in normal and visual modes. Explicitly named
+registers still take precedence. Vis does not provide direct equivalents for
+every previous editor feature, so scroll offset, terminal cursor shapes, inlay
+hints, automatic formatting on save, and Slint language support are not carried
+over.
 
 ## NixOS-WSL
 

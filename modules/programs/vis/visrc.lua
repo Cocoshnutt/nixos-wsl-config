@@ -17,9 +17,24 @@ vis.events.subscribe(vis.events.WIN_OPEN, function()
   for _, option in ipairs(window_options) do vis:command('set ' .. option) end
 end)
 
--- Keep normal y/p on Vis's internal register. Use Space-y in visual mode, or
--- the explicit "+ register, for the Windows clipboard bridge.
-vis:map(vis.modes.VISUAL, ' y', '"+y')
+-- Use the Windows clipboard for plain yank and put operations. An explicitly
+-- selected register (for example, "ay or "ap) still takes precedence.
+local function clipboard_action(action)
+  return function()
+    if vis.register == '"' then vis.register = '+' end
+    vis:feedkeys(action)
+  end
+end
+local clipboard_actions = {
+  y = '<vis-operator-yank>',
+  p = '<vis-put-after>',
+  P = '<vis-put-before>',
+}
+for key, action in pairs(clipboard_actions) do
+  local mapping = clipboard_action(action)
+  vis:map(vis.modes.NORMAL, key, mapping)
+  vis:map(vis.modes.VISUAL, key, mapping)
+end
 vis:map(vis.modes.NORMAL, ' fm', function()
   vis:command('open .')
   vis:feedkeys('<C-w>k')

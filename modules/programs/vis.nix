@@ -58,7 +58,7 @@
         passthru = (old.passthru or { }) // {
           developmentSnapshot = true;
           upstreamRevision = visRevision;
-          defaultClipboard = "internal";
+          defaultClipboard = "system";
         };
       });
 
@@ -167,6 +167,32 @@
         text = ''
           mode=""
 
+          windows_executable() {
+            local executable
+            local fallback
+
+            case "$1" in
+              clip.exe)
+                fallback="/mnt/c/Windows/System32/clip.exe"
+                ;;
+              powershell.exe)
+                fallback="/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+                ;;
+              *)
+                return 127
+                ;;
+            esac
+
+            if executable="$(command -v "$1")"; then
+              printf '%s\n' "$executable"
+            elif [[ -x "$fallback" ]]; then
+              printf '%s\n' "$fallback"
+            else
+              printf 'vis-clipboard: unable to find %s on PATH or at %s\n' "$1" "$fallback" >&2
+              return 127
+            fi
+          }
+
           while (( $# > 0 )); do
             case "$1" in
               --usable | --copy | --paste)
@@ -181,16 +207,19 @@
 
           case "$mode" in
             --usable)
-              command -v clip.exe >/dev/null 2>&1 && command -v powershell.exe >/dev/null 2>&1
+              windows_executable clip.exe >/dev/null 2>&1 &&
+                windows_executable powershell.exe >/dev/null 2>&1
               ;;
             --copy)
-              exec clip.exe
+              clipboard="$(windows_executable clip.exe)" || exit
+              exec "$clipboard"
               ;;
             --paste)
-              exec powershell.exe \
+              powershell="$(windows_executable powershell.exe)" || exit
+              exec "$powershell" \
                 -NoProfile \
                 -NonInteractive \
-                -Command '[Console]::Out.Write((Get-Clipboard -Raw))'
+                -Command '[Console]::Out.Write(([string](Get-Clipboard -Raw)).Replace([string]::Concat([char]13, [char]10), [string][char]10))'
               ;;
             *)
               printf 'Usage: vis-clipboard [--selection primary|clipboard] --usable|--copy|--paste\n' >&2

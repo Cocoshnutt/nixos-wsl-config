@@ -18,6 +18,7 @@ in
       vis
       lazygit
       tmux
+      atb-cli
     ];
 
     networking.hostName = "nixos-wsl";

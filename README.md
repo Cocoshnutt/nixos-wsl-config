@@ -1,8 +1,9 @@
 # nixos-wsl-config
 
 A dendritic NixOS-WSL flake for a terminal development environment. The host is
-small and composes named aspects from `flake.modules.nixos`; program behavior is
-kept inside Nix through `nix-wrapper-modules`.
+small and composes named NixOS and Home Manager aspects. Store-backed program
+behavior uses `nix-wrapper-modules`, while Fish and Pi's user-owned files are
+managed through the integrated Home Manager module.
 
 ## Architecture
 
@@ -11,6 +12,8 @@ kept inside Nix through `nix-wrapper-modules`.
   `nix-wrapper-modules.flakeModules.wrappers`.
 - `modules/hosts/wsl.nix` instantiates `nixosConfigurations.wsl` from the
   `wsl-host` aspect.
+- `modules/system/home-manager.nix` integrates Home Manager into that NixOS
+  configuration; it is not intended to be activated separately.
 - Program aspects live in `modules/programs/*.nix` and install their configured
   wrappers with each wrapper's `.install` module.
 
@@ -20,34 +23,53 @@ The main composition is:
 imports = with modules.nixos; [
   nix
   wsl
+  home-manager
   user
   shell
   git
-  alacritty
   vis
   lazygit
   tmux
+  atb-cli
 ];
 ```
 
-## Program Configuration
+## Shell and Program Configuration
 
-- Alacritty: `modules/programs/alacritty.nix`
 - Vis: `modules/programs/vis.nix`
 - lazygit: `modules/programs/lazygit.nix`
 - tmux: `modules/programs/tmux.nix`
-- shell and CLI defaults: `modules/programs/shell.nix`
+- Fish, Bash fallback, prompt, and CLI defaults: `modules/programs/shell.nix`
+- Pi coding agent: `modules/development/pi-coding-agent.nix`
 - Git defaults: `modules/programs/git.nix`
 
-Alacritty and tmux use upstream `nix-wrapper-modules` wrapper modules. Vis and
-lazygit use small local wrappers built with `wlib.modules.default`: the Vis
-wrapper supplies a pinned development snapshot, Lua configuration, theme,
-plugins, language tools, and WSL clipboard bridge from the Nix store, while the
-lazygit wrapper generates YAML from a Nix attribute set and launches lazygit
-with `--use-config-file` pointing at the generated store path.
+Tmux uses an upstream `nix-wrapper-modules` wrapper module. Vis and lazygit use
+small local wrappers built with `wlib.modules.default`: the Vis wrapper supplies
+a pinned development snapshot, Lua configuration, theme, plugins, language
+tools, and WSL clipboard bridge from the Nix store, while the lazygit wrapper
+generates YAML from a Nix attribute set and launches lazygit with
+`--use-config-file` pointing at the generated store path.
 
-No Home Manager module is used to place application dotfiles. Generated config
-files live in the Nix store and the wrapper executables point at them directly.
+Fish is the default login shell. Home Manager configures Starship, fzf,
+Fastfetch, the `cheat` and `j` functions, Bash history fallback, and common CLI
+tools. Local interactive Fish sessions show Fastfetch, attach to the `Default`
+tmux session, and load the devenv hook. The `nrs` alias rebuilds `path:.#wsl`,
+so newly created files are included before they are added to Git.
+
+## Pi Coding Agent
+
+Pi is installed from the pinned `earendil-works/pi` input. Home Manager manages
+its global instructions, caveman skill, Tokyo Night theme, and local
+`pi-subscription-usage` package under `~/.pi/agent`. It also declares the pinned
+`npm:billion-context` extension, which Pi fetches from npm on first launch
+if it is not already installed.
+
+Pi settings remain writable. During activation, the configuration atomically
+merges the Nix-owned defaults (`defaultProvider = "openai"`, Tokyo Night, and
+the two package entries) into `settings.json` while retaining unrelated valid
+user settings. Authentication, OAuth tokens, sessions, and other runtime
+state remain mutable. Activation refuses to overwrite malformed settings or a
+settings symlink.
 
 ## Vis on WSL
 
@@ -108,15 +130,6 @@ The configured wrappers are also exposed as flake packages:
 nix run .#vis
 nix run .#tmux -- -V
 nix run .#lazygit -- --version
-nix run .#alacritty -- --version
 ```
 
 These are the same configured wrapper derivations installed by the WSL host.
-
-## Alacritty on WSL
-
-This flake provides a Linux Alacritty wrapper configured with Tokyo Night. Under
-WSL it runs through WSLg when launched from inside the distribution. A
-Windows-native Alacritty installed on the Windows side will not automatically use
-this Nix store configuration unless you explicitly launch the Nix-wrapped Linux
-binary from WSL.

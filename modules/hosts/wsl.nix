@@ -12,6 +12,7 @@ in
     imports = with modules.nixos; [
       nix
       wsl
+      home-manager
       user
       shell
       git
